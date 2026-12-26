@@ -1,6 +1,6 @@
 from functools import lru_cache
 
-from pydantic import AnyHttpUrl
+from pydantic import AnyHttpUrl, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +22,22 @@ class Settings(BaseSettings):
     twiggy_eval_locations_json: str | None = None
     eval_input_usd_per_1m_tokens: str | None = None
     eval_output_usd_per_1m_tokens: str | None = None
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        # Render supplies postgres:// (or postgresql://); psycopg 3 is installed.
+        if isinstance(value, str) and value.startswith("postgres://"):
+            return "postgresql+psycopg://" + value.removeprefix("postgres://")
+        if isinstance(value, str) and value.startswith("postgresql://"):
+            return "postgresql+psycopg://" + value.removeprefix("postgresql://")
+        return value
+
+    @model_validator(mode="after")
+    def require_production_database(self):
+        if self.app_env.lower() == "production" and self.database_url.startswith("sqlite"):
+            raise ValueError("DATABASE_URL must use PostgreSQL in production")
+        return self
 
     @property
     def mcp_resource_url(self) -> AnyHttpUrl:
