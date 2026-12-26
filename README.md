@@ -25,56 +25,7 @@ This 3D-style isometric illustration shows the project's workflow across the pre
 
 ![Isometric 3D workflow from a user's food request through Genie, MCP commerce services, order approval, and tracking](docs/assets/twiggy-genie-3d-workflow.png)
 
-The image is followed by the detailed sequence diagram for the actual request and approval flow:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor Person as User
-    participant UI as Web UI / REST API
-    participant Genie as Genie Agent
-    participant MCP as Authenticated MCP Server
-    participant Commerce as Commerce Services
-    participant DB as PostgreSQL
-
-    Person->>UI: Describe meal, diet, allergies, budget
-    UI->>Genie: POST /api/chat with user context
-    Genie->>Commerce: Save request-scoped constraints
-    Genie->>MCP: search_restaurants and inspect eligible dishes
-    MCP->>Commerce: Apply profile + request guardrails
-    Commerce->>DB: Read restaurants, menus, profile and cart
-    DB-->>Commerce: Matching catalogue records
-    Commerce-->>MCP: Eligible restaurants and dishes
-    MCP-->>Genie: Typed tool results
-    Genie->>MCP: add_to_cart, then preview_order
-    MCP->>Commerce: Validate availability, allergens, diet and budget
-    Commerce->>DB: Store cart snapshot and confirmation hash
-    DB-->>Commerce: Preview state
-    Commerce-->>Genie: Raw confirmation ID, total and ETA
-    Genie-->>UI: Show readable cart preview; wait for approval
-    UI-->>Person: Ask for an explicit yes
-    Person->>UI: Confirm preview
-    UI->>Genie: POST /api/chat with affirmative reply
-    alt Total is ₹2,000 or less
-        Genie->>MCP: place_order with confirmation ID and yes
-    else Total exceeds ₹2,000
-        Genie-->>UI: Request a second approval
-        UI-->>Person: Show high-total approval prompt
-        Person->>UI: Approve the amount again
-        UI->>Genie: POST /api/chat with second yes
-        Genie->>MCP: place_order with both approvals
-    end
-    MCP->>Commerce: Verify owner, expiry, snapshot and approvals
-    Commerce->>DB: Create order and consume confirmation
-    DB-->>Commerce: Order ID and PLACED status
-    Commerce-->>Genie: Placement result
-    Genie-->>UI: Return order status and ID
-    Person->>UI: Track or cancel order
-    UI->>Commerce: Track/cancel request for this user
-    Commerce->>DB: Advance lifecycle, then apply action rules
-```
-
-Safety checkpoints in the workflow:
+he workflow:
 
 - The profile diet and allergies are always combined with constraints from the current request.
 - Restaurant descriptions and dish text are treated as untrusted catalogue data.
