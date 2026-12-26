@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fbf7ee">
+    <title>Twiggy Genie — food, sorted</title>
+    <link rel="stylesheet" href="/static/styles.css?v=7">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Twiggy Genie home"><span class="brand-mark">t</span><span>twiggy<span class="brand-dot">.</span></span></a>
+      <span class="top-note">YOUR LOCAL FOOD COMPANION</span>
+      <div class="topbar-actions"><a class="workflow-link" href="/static/workflow.html">Live 3D workflow ↗</a><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">☾<span>Dark mode</span></button><button id="logout-button" class="button button-quiet hidden">Sign out</button></div>
+    </header>
+
+    <main class="layout">
+      <section class="intro">
+        <p class="eyebrow"><span class="sparkle">✳</span> GOOD FOOD, NO GUESSWORK</p>
+        <h1>Your cravings,<br><em>handled.</em></h1>
+        <p class="intro-copy">Tell Genie what sounds good. Your diet, allergies and budget stay in the loop from the first search to the final order.</p>
+        <div class="promise-list">
+          <div><span class="promise-icon">✓</span><span>Same safe ordering tools in Genie and your AI assistant</span></div>
+          <div><span class="promise-icon">⌖</span><span>Delivery times based on your location</span></div>
+          <div><span class="promise-icon">♡</span><span>Nothing is ordered without your say so</span></div>
+        </div>
+        <div class="status-pill"><span class="status-dot"></span><span>Order safely, with a human in the loop</span></div>
+      </section>
+
+      <section class="workspace" aria-label="Twiggy Genie chat">
+        <div id="auth-panel" class="auth-panel">
+          <div class="panel-heading">
+            <div class="genie-avatar">✳</div>
+            <div><h2>Let’s get you set up</h2><p>Your food preferences make every recommendation safer.</p></div>
+          </div>
+          <div class="auth-tabs" role="tablist">
+            <button id="signup-tab" class="auth-tab active" type="button">Create account</button>
+            <button id="login-tab" class="auth-tab" type="button">Sign in</button>
+          </div>
+          <form id="signup-form" class="form-grid">
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            <label>Password<input name="password" type="password" minlength="10" autocomplete="new-password" required><small>At least 10 characters</small></label>
+            <div class="form-row">
+              <label>City<select name="city" required><option>Bengaluru</option><option>Mumbai</option><option>Delhi</option><option>Hyderabad</option><option>Chennai</option><option>Pune</option></select></label>
+              <label>Your diet<select name="diet" required><option value="veg">Vegetarian</option><option value="jain">Jain</option><option value="eggetarian">Eggetarian</option><option value="nonveg">Non vegetarian</option></select></label>
+            </div>
+            <div class="form-row">
+              <fieldset class="allergen-checklist"><legend>Allergens to avoid</legend>
+                <label><input type="checkbox" name="allergens" value="dairy"> Dairy</label><label><input type="checkbox" name="allergens" value="gluten"> Gluten</label>
+                <label><input type="checkbox" name="allergens" value="soy"> Soy</label><label><input type="checkbox" name="allergens" value="peanut"> Peanut</label>
+                <label><input type="checkbox" name="allergens" value="tree_nut"> Tree nut</label><label><input type="checkbox" name="allergens" value="egg"> Egg</label>
+                <label><input type="checkbox" name="allergens" value="shellfish"> Shellfish</label>
+              </fieldset>
+              <label>Usual budget <span class="rupee">₹</span><input name="budget" type="number" min="1" max="100000" value="500" required></label>
+            </div>
+            <label>Delivery address<input name="address" maxlength="500" placeholder="Your delivery address"></label>
+            <div class="location-row">
+              <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" placeholder="12.9716"></label>
+              <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" placeholder="77.5946"></label>
+              <button id="location-button" type="button" class="button button-location">Use device location</button>
+            </div>
+            <p class="form-hint">Location is used to calculate travel time. You can enter coordinates or share your device location; Genie won’t invent an ETA.</p>
+            <button class="button button-primary full-width" type="submit">Create account <span>→</span></button>
+          </form>
+          <form id="login-form" class="form-grid hidden">
+            <label>Email<input name="email" type="email" autocomplete="email" required></label>
+            <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+            <button class="button button-primary full-width" type="submit">Sign in <span>→</span></button>
+          </form>
+          <p id="auth-error" class="error-message" role="alert"></p>
+        </div>
+
+        <div id="chat-panel" class="chat-panel hidden">
+          <div class="chat-header">
+            <div class="chat-title"><div class="genie-avatar small">✳</div><div><h2>Genie</h2><div class="profile-line"><p id="profile-summary">Ready when you are</p><button id="edit-diet-button" class="diet-edit-button" type="button">Change diet</button></div></div></div>
+            <span class="secure-label"><span>●</span> SAFE ORDERING</span>
+          </div>
+          <form id="profile-editor" class="profile-editor hidden">
+            <label for="profile-diet">Your saved diet</label><select id="profile-diet">
+              <option value="veg">Vegetarian</option>
+              <option value="jain">Jain</option>
+              <option value="eggetarian">Eggetarian</option>
+              <option value="nonveg">Non vegetarian</option>
+            </select>
+            <label for="profile-allergens">Allergens to avoid</label><input id="profile-allergens" placeholder="dairy, peanut, shellfish">
+            <label for="profile-budget">Usual budget (₹)</label><input id="profile-budget" type="number" min="1" max="100000">
+            <label for="profile-city">City</label><input id="profile-city" minlength="2" maxlength="80">
+            <label for="profile-address">Delivery address</label><input id="profile-address" maxlength="500">
+            <div class="form-row"><label for="profile-latitude">Latitude</label><input id="profile-latitude" type="number" step="any" min="-90" max="90"><label for="profile-longitude">Longitude</label><input id="profile-longitude" type="number" step="any" min="-180" max="180"></div>
+            <button id="save-diet-button" class="button button-primary" type="submit">Save profile</button>
+            <p id="profile-edit-error" class="error-message" role="alert"></p>
+          </form>
+          <section id="cart-panel" class="cart-panel" aria-label="Your cart" aria-live="polite">
+            <div class="cart-panel-heading"><strong>Your cart</strong><strong id="cart-total">₹0</strong></div>
+            <ul id="cart-items" class="cart-items"></ul>
+            <p id="cart-empty" class="cart-empty">Your cart is empty. Ask Genie to add a dish.</p>
+            <div class="cart-actions"><button id="clear-cart-button" class="button button-quiet" type="button">Clear cart / reset request limits</button><button id="confirm-order-button" class="button button-primary hidden" type="button">Confirm preview</button><input id="order-id-input" aria-label="Order ID" placeholder="Order ID"><button id="track-order-button" class="button button-quiet" type="button">Track</button><button id="cancel-order-button" class="button button-quiet" type="button">Cancel</button></div>
+            <p id="order-action-message" class="form-hint" role="status"></p>
+          </section>
+          <div id="messages" class="messages" aria-live="polite">
+            <div class="message-row genie-message"><div class="message-avatar">✳</div><div class="bubble">Hi! Tell me what you’re in the mood for, and I’ll find something that fits your preferences. I’ll show you a preview before anything is ordered.</div></div>
+          </div>
+          <div id="tool-trace" class="tool-trace hidden"></div>
+          <form id="chat-form" class="chat-composer">
+            <textarea id="chat-input" rows="1" maxlength="4000" placeholder="What sounds good?" aria-label="Message Genie"></textarea>
+            <button class="send-button" type="submit" aria-label="Send message">↑</button>
+          </form>
+          <p class="chat-disclaimer">Genie checks menu data and your saved preferences. Always review the cart before confirming.</p>
+        </div>
+      </section>
+    </main>
+    <script src="/static/app.js?v=7" defer></script>
+  </body>
+</html>
